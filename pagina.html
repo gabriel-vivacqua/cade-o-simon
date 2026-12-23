@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadê o Simon?</title>
+<style>
+:root{--tinta:#23324a;--fraca:#5b6b82;--gato:#ff8a2a;--pensar:#6d4be0;--agir:#b86e00;--ver:#0b8457;--linha:#dbe6f0}
+*{box-sizing:border-box}
+body{margin:0;background:#e6f4ff;color:var(--tinta);font:17px/1.45 Nunito,Ubuntu,"Segoe UI",system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:14px 18px 30px}
+header{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:12px}
+h1{margin:0;font-size:29px;font-weight:800}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:#fff;color:var(--fraca);border:2px solid transparent;padding:7px 14px}
+nav button.aqui{background:var(--tinta);color:#fff}
+nav button.feito:not(.aqui){border-color:#7ed6ae;color:var(--ver)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 17px;cursor:pointer;background:var(--tinta);color:#fff}
+button:hover{filter:brightness(1.1)} button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,.lugar:focus-visible .base{outline:3px solid var(--gato);outline-offset:2px}
+button.leve{background:#e8f0f8;color:var(--tinta)} button.forte{background:var(--gato);color:#321600}
+#grade{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
+.cartao{background:#fff;border-radius:18px;padding:16px 18px}
+#mapa{border-radius:18px;overflow:hidden;position:relative;background:#a9dd85}
+svg{display:block;width:100%}
+#bateria{position:absolute;right:12px;top:12px;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;gap:9px;align-items:center;font-size:15px}
+#bateria div{width:110px;height:13px;background:#dfe8ee;border-radius:7px;overflow:hidden}#bateria i{display:block;height:100%;background:#2dbd82;transition:width .6s}
+#quem{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;max-width:60%}
+.lugar{outline:none}.jogavel .lugar{cursor:pointer}.jogavel .lugar:hover .base{stroke:#fff;stroke-width:5}
+.nome{font-size:17px;font-weight:800;text-anchor:middle;fill:var(--tinta);paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+.via{stroke:#f8e8c0;stroke-width:24;stroke-linecap:round}.via.usada{stroke:#ffd34e}.borda{stroke:#cfae6b;stroke-width:30;stroke-linecap:round}
+#gato{opacity:0;transition:opacity .5s}#gato.aparece{opacity:1}#gato.espiado{opacity:.75}
+#ciclo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.fase{background:#fff;border-radius:16px;padding:11px 15px;height:160px;overflow:auto;border:3px solid #fff;transition:border-color .3s}
+.fase.ativa{border-color:var(--c)}.fase h3{margin:0 0 2px;font-size:16px;color:var(--c)}.fase p{margin:0;white-space:pre-line;font-size:15.5px}
+#p{--c:var(--pensar)}#a{--c:var(--agir)}#o{--c:var(--ver)}
+#controles{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}#controles button{padding:7px 14px;font-size:15px}
+#selo{margin-left:auto;font-weight:800;padding:6px 13px;border-radius:12px;visibility:hidden;background:#c8f4df;color:#075c3b}#selo.solto{background:#ffe0c2;color:#7a3500}
+#lado{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#controles .leve{background:#fff}#tarefa th code,#tarefa td code{padding:0;background:none}
+#tarefa h2{margin:0 0 6px;font-size:23px;line-height:1.2}#tarefa p{margin:0 0 10px}#tarefa ol,#tarefa ul{margin:0 0 12px;padding-left:23px}#tarefa li{margin-bottom:5px}
+#tarefa .linha{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}#tarefa input{flex:1;min-width:150px}
+input{font:inherit;padding:9px 12px;border:2px solid var(--linha);border-radius:12px;color:var(--tinta)}
+code,pre{font-family:ui-monospace,"Ubuntu Mono",Consolas,monospace;background:#eef3f8;border-radius:6px;padding:1px 5px;font-size:.93em}
+pre{padding:11px 13px;overflow:auto;margin:0 0 12px;line-height:1.4}
+.nota{background:#fff3d6;border-radius:12px;padding:10px 13px;margin-bottom:10px}.nota.boa{background:#dcf8ea}
+.item{display:flex;gap:9px;margin-bottom:8px}.item>b{flex:none;width:26px;height:26px;border-radius:50%;background:#e4e9ef;text-align:center;line-height:26px}.item.ok>b{background:#2dbd82;color:#fff}
+.item small{display:block;color:var(--fraca);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:12px}th,td{text-align:left;padding:6px 5px;border-bottom:1px solid var(--linha);vertical-align:top}
+#chat h2{margin:0;font-size:18px}#lidas{font-size:15px;color:var(--fraca);margin-bottom:8px}
+#grupo{display:flex;flex-direction:column;gap:7px;max-height:330px;overflow:auto;background:#d9ece4;border-radius:12px;padding:10px}
+.msg{background:#fff;border-radius:4px 13px 13px 13px;padding:6px 11px;font-size:15px;line-height:1.35;max-width:94%}
+.msg b{display:block;font-size:13.5px;color:var(--ver)}.msg.agora{background:#ffe9a3}.msg:not(.lida) span{filter:blur(5px);user-select:none}
+[hidden]{display:none!important}
+#ajuda{margin-left:auto}
+dialog{border:0;border-radius:22px;padding:26px 30px;width:min(660px,94vw);color:var(--tinta);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#23324a99}
+dialog h2{margin:0 0 10px;font-size:27px;line-height:1.2}dialog p{margin:0 0 12px}dialog ul,dialog ol{margin:0 0 14px;padding-left:24px}dialog li{margin-bottom:7px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.trio div{border:3px solid var(--c);border-radius:14px;padding:10px 12px;font-size:15.5px}.trio b{display:block;color:var(--c)}
+.pe{display:flex;gap:10px;align-items:center;margin-top:18px}.pe span{color:var(--fraca);margin-right:auto}
+details{margin-bottom:12px;background:#eef3f8;border-radius:12px;padding:9px 13px}summary{cursor:pointer;font-weight:700}details p,details ol{margin:8px 0 0!important}
+@media(max-width:600px){.trio{grid-template-columns:1fr}}
+@media(max-width:980px){#grade{grid-template-columns:minmax(0,1fr)}#ciclo{grid-template-columns:1fr}.fase{height:auto;min-height:70px}#quem{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><h1>Cadê o Simon?</h1><nav id="abas"></nav><button id="ajuda" class="forte">Tutorial</button></header>
+<div id="grade">
+  <div>
+    <div id="mapa"><svg id="svg" viewBox="0 0 900 604" role="group" aria-label="Mapa do condomínio"></svg><div id="quem"></div><div id="bateria">Bateria <div><i id="carga"></i></div><span id="valor"></span></div></div>
+    <div id="ciclo"><div class="fase" id="p"><h3>1. Pensa</h3><p></p></div><div class="fase" id="a"><h3>2. Age</h3><p></p></div><div class="fase" id="o"><h3>3. Observa</h3><p></p></div></div>
+    <div id="controles"><button id="tocar" class="forte">Pausar</button><button id="antes" class="leve">Voltar</button><button id="depois" class="leve">Avançar</button><button id="espiar" class="leve">Espiar o gato</button><span id="passo"></span><span id="selo"></span></div>
+  </div>
+  <div id="lado"><section class="cartao" id="tarefa"></section><section class="cartao" id="chat"><h2>Grupo dos moradores</h2><div id="lidas"></div><div id="grupo"></div></section></div>
+</div></main>
+<dialog id="tutorial" aria-labelledby="tt"><div id="slide"></div><div class="pe"><span id="conta"></span><button class="leve" id="tant">Voltar</button><button class="forte" id="tprox">Próximo</button></div></dialog>
+<script>
+const REPLAY = /*DADOS*/null;
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg", CALMO=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const L={
+"portaria":[100,320,"#7c9cf5","#5576d6",'<path d="M-24 18v-36h48v36M-8 18V-2H8v20" fill="none" stroke="#fff" stroke-width="6"/>'],
+"jardim":[305,455,"#5fc46f","#3f9e50",'<path d="M-18 8v14M17 8v14" stroke="#7b5233" stroke-width="7"/><circle cx="-18" cy="-5" r="17" fill="#d4f7a8"/><circle cx="17" cy="-7" r="20" fill="#d4f7a8"/>'],
+"piscina":[505,515,"#4fc0ec","#2b97c6",'<rect x="-42" y="-20" width="84" height="40" rx="17" fill="#e2f8ff"/><path d="M-28 1q7-9 14 0t14 0 14 0 14 0" fill="none" stroke="#2b97c6" stroke-width="5"/>'],
+"churrasqueira":[650,390,"#f2836b","#c95a43",'<path d="M-30-6h60l-10 20h-40z" fill="#4a2f35"/><path d="M-14 14l-7 10M14 14l7 10" stroke="#4a2f35" stroke-width="6"/><path d="M-10-12q-8-8 0-15M9-12q-8-8 0-15" fill="none" stroke="#fff" stroke-width="5"/>'],
+"horta":[805,475,"#b5cc52","#8ba42f",'<path d="M-36 20h72" stroke="#7b5233" stroke-width="10"/><path d="M-22 14v-18M0 14v-26M22 14v-18" stroke="#3b7d2c" stroke-width="5"/><g fill="#3b9b3f"><circle cx="-22" cy="-7" r="10"/><circle cy="-15" r="12"/><circle cx="22" cy="-7" r="10"/></g>'],
+"salao de festas":[440,285,"#ef8fce","#cb63a8",'<path d="M-20 5L2 25 2 0M25 7L2 25" fill="none" stroke="#fff" stroke-width="2.500"/><ellipse cx="-20" cy="-9" rx="13" ry="16" fill="#ffd34e"/><ellipse cx="3" cy="-15" rx="13" ry="16" fill="#6fd0ff"/><ellipse cx="26" cy="-7" rx="13" ry="16" fill="#fff"/>'],
+"garagem":[280,140,"#a7b6c6","#7f91a4",'<path d="M-36 14V0l11-3 9-16h30l10 16 12 3v14z" fill="#f2574b"/><path d="M-13-14h12v11h-18zM4-14h10l7 11H4z" fill="#dff4ff"/><circle cx="-19" cy="15" r="9" fill="#23324a"/><circle cx="19" cy="15" r="9" fill="#23324a"/>'],
+"bicicletario":[92,150,"#5fcabf","#3aa297",'<g fill="none" stroke="#fff" stroke-width="5"><circle cx="-20" cy="7" r="15"/><circle cx="20" cy="7" r="15"/><path d="M-20 7l10-20h20L20 7M-10-13L2 7 10-13"/></g>'],
+"lavanderia":[590,140,"#a592f3","#7f69d6",'<rect x="-26" y="-28" width="52" height="54" rx="7" fill="#fff"/><circle cy="5" r="16" fill="#7fd0f5"/><path d="M-10 6q5-6 10 0t10 0" fill="none" stroke="#fff" stroke-width="4"/><circle cx="-15" cy="-19" r="3.500" fill="#f2574b"/>'],
+"casa de maquinas":[790,190,"#f3bd5b","#cd9331",'<g stroke="#77502a" stroke-width="7"><path d="M0-29v58M-29 0h58M-20-20l40 40M20-20l-40 40"/></g><circle r="19" fill="#77502a"/><circle r="8" fill="#f3bd5b"/>']};
+const NOMES={"salao de festas":"salão de festas","casa de maquinas":"casa de máquinas","bicicletario":"bicicletário"};
+const ISCAS={"sache de atum":"sachê de atum","racao":"ração","caixa de papelao":"caixa de papelão"};
+const TRECHOS=[["portaria","jardim",2],["portaria","garagem",2],["jardim","piscina",2],["jardim","churrasqueira",3],["jardim","salao de festas",2],["piscina","churrasqueira",1],["churrasqueira","horta",2],["garagem","bicicletario",1],["garagem","lavanderia",2],["lavanderia","salao de festas",2],["lavanderia","casa de maquinas",3]];
+function el(tag,at,pai,html){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(html)e.innerHTML=html;pai.append(e);return e}
+const svg=$("svg"),vias={},chave=(a,b)=>[a,b].sort().join("|");
+el("rect",{width:900,height:604,fill:"#a9dd85"},svg);
+for(const [x,y,r] of [[180,70,90],[450,60,110],[740,80,120],[180,520,130],[660,250,80],[870,330,90]])el("ellipse",{cx:x,cy:y,rx:r,ry:r*.45,fill:"#b9e798"},svg);
+for(const [x,y,s] of [[190,235,1],[395,185,.8],[560,235,.9],[690,285,1],[120,455,1.2],[185,540,.9],[640,500,.8],[870,320,1],[700,90,.8],[430,85,.7],[395,545,.8],[860,95,.9]])
+  el("g",{transform:`translate(${x} ${y}) scale(${s})`},svg,'<ellipse cy="19" rx="17" ry="5" fill="#7dbb5d"/><path d="M0 4v15" stroke="#8a5d3b" stroke-width="7"/><circle cy="-6" r="17" fill="#4fae55"/><circle cx="-5" cy="-11" r="7" fill="#74cc72"/>');
+for(const [x,y,c] of [[230,300,"#fff"],[245,312,"#ffd34e"],[540,330,"#ff8fc0"],[555,320,"#fff"],[60,520,"#ffd34e"],[75,532,"#ff8fc0"],[720,555,"#fff"],[340,60,"#ff8fc0"],[735,320,"#ffd34e"],[480,420,"#fff"]])el("circle",{cx:x,cy:y,r:5,fill:c},svg);
+const liga=(a,b,c)=>el("line",{class:c,x1:L[a][0],y1:L[a][1],x2:L[b][0],y2:L[b][1]},svg);
+TRECHOS.forEach(([a,b])=>liga(a,b,"borda"));TRECHOS.forEach(([a,b])=>vias[chave(a,b)]=liga(a,b,"via"));
+for(const [a,b,c] of TRECHOS){const g=el("g",{transform:`translate(${(L[a][0]+L[b][0])/2} ${(L[a][1]+L[b][1])/2})`},svg);el("title",{},g).textContent=`custa ${c} de bateria`;
+  el("text",{y:6,"text-anchor":"middle","font-size":17,"font-weight":800,fill:"#8a6420"},g).textContent=c}
+for(const n in L){const [x,y,cor,esc,des]=L[n],g=el("g",{class:"lugar",transform:`translate(${x} ${y})`},svg);g.dataset.n=n;
+  el("ellipse",{cy:50,rx:66,ry:9,fill:"#7dbb5d"},g);el("rect",{x:-62,y:-36,width:124,height:88,rx:18,fill:esc},g);el("rect",{class:"base",x:-62,y:-46,width:124,height:86,rx:18,fill:cor},g);
+  el("g",{},g,des);el("text",{class:"nome",y:71},g).textContent=NOMES[n]||n;
+  g.addEventListener("click",()=>modo==="jogo"&&jogar("ir_para",n));g.addEventListener("keydown",e=>e.key==="Enter"&&modo==="jogo"&&jogar("ir_para",n))}
+const gato=el("g",{id:"gato"},svg,`<path d="M22 14q24 0 17-24" fill="none" stroke="#ff8a2a" stroke-width="9" stroke-linecap="round"/><ellipse cy="12" rx="27" ry="19" fill="#ff8a2a"/>
+<path d="M-26-14l-1-23 15 10h14l15-10-1 23z" fill="#ff8a2a"/><circle cx="-5" cy="-12" r="20" fill="#ff8a2a"/><path d="M-9-31v8M-3-32v9" stroke="#d9630a" stroke-width="3"/>
+<circle cx="-12" cy="-14" r="3.500" fill="#23324a"/><circle cx="3" cy="-14" r="3.500" fill="#23324a"/><path d="M-9-6l4 4 4-4" fill="none" stroke="#23324a" stroke-width="2.500"/><path d="M-19 6h28" stroke="#2f7bff" stroke-width="6" stroke-linecap="round"/>`);
+const robo=el("g",{"pointer-events":"none"},svg,`<ellipse cy="27" rx="29" ry="8" fill="#23324a55"/><ellipse cy="12" rx="32" ry="17" fill="#b9c7d6"/><path d="M-32 10a32 34 0 0164 0z" fill="#fff"/><path d="M-32 10h64" stroke="#23324a" stroke-width="3"/>
+<rect x="-19" y="-13" width="38" height="18" rx="9" fill="#23324a"/><circle cx="-8" cy="-4" r="4.500" fill="#6ff0bd"/><circle cx="8" cy="-4" r="4.500" fill="#6ff0bd"/><path d="M0-24v-11" stroke="#23324a" stroke-width="3"/><circle cy="-38" r="6" fill="#ff8a2a"/>
+<text y="-51" text-anchor="middle" font-size="16" font-weight="800" fill="#23324a" stroke="#fff" stroke-width="6" paint-order="stroke">Mautron Bot</text>`);
+
+/* ---------- replay ---------- */
+let D,P,t=0,tocando=false,relogio,quadro,modo="",espiando=false,bolhas=[];
+const ultimo=()=>P.length*3, por=(x,y)=>robo.setAttribute("transform",`translate(${x-12} ${y-12})`);
+const antesDe=i=>i>0?P[i-1]:{local:D.inicio,bateria:D.carga,gato:D.gato,resgatado:false};
+function carregar(d,m){D=d;P=d.passos;modo=m;t=0;tocando=m==="replay"&&!CALMO;$("mapa").className=m==="jogo"?"jogavel":"";
+  document.querySelectorAll(".lugar").forEach(g=>m==="jogo"?g.setAttribute("tabindex",0):g.removeAttribute("tabindex"));
+  $("grupo").replaceChildren(...d.grupo.map(m=>{const c=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),i=m.indexOf(": ");b.textContent=i>0?m.slice(0,i):"";s.textContent=i>0?m.slice(i+2):m;c.append(b,s);return c}));
+  bolhas=[...$("grupo").children];espiando=false;$("espiar").textContent="Espiar o gato";$("quem").textContent=d.agente.replace("cérebro: ensaio","exemplo sem LLM");$("grupo").scrollTop=0;
+  for(const id of["tocar","antes","depois","espiar","passo"])$(id).hidden=m!=="replay";desenhar()}
+function andar(r){cancelAnimationFrame(quadro);const f=L[r.at(-1)];if(CALMO||r.length<2){por(f[0],f[1]);return 0}
+  const dur=700*(r.length-1),ini=performance.now();(function q(ag){const k=Math.min(Math.max((ag-ini)/dur,0),.9999)*(r.length-1),i=Math.floor(k),u=k-i,s=u*u*(3-2*u),a=L[r[i]],b=L[r[i+1]];
+  por(a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s-Math.abs(Math.sin(k*9))*3);if(ag-ini<dur)quadro=requestAnimationFrame(q);else por(f[0],f[1])})(ini);return dur}
+function frase(s){const n=NOMES[s.entrada]||ISCAS[s.entrada]||s.entrada;return {procurar_no_grupo:`Procura "${n}" no grupo`,ir_para:`Vai até: ${n}`,oferecer_isca:`Oferece: ${n}`,ver_camera:`Olha a câmera: ${n}`}[s.acao]||`Segue o caminho até: ${n}`}
+function desenhar(){clearTimeout(relogio);const n=ultimo(),vazio=!P.length,fim=!vazio&&t>=n;
+  const i=vazio?0:Math.min(Math.floor(t/3),P.length-1),f=fim?2:t%3,s=vazio?null:P[i],ag=vazio?antesDe(0):f===2?s:antesDe(i);
+  const tx=vazio?["","",""]:[s.pensamento||(modo==="jogo"?"(você não escreveu o que pensou)":"(agiu sem escrever o que pensou)"),frase(s),s.observacao];
+  ["p","a","o"].forEach((id,k)=>{const c=$(id);c.className="fase"+(!vazio&&k===f&&!(fim&&modo==="replay")?" ativa":"");c.querySelector("p").textContent=k<=f?tx[k]:"";c.scrollTop=0});
+  for(const k in vias)vias[k].classList.remove("usada");if(!vazio&&f>0)s.rota.slice(1).forEach((r,k)=>vias[chave(s.rota[k],r)].classList.add("usada"));
+  let esp=0;if(!vazio&&f===1&&s.rota.length>1)esp=andar(s.rota);else andar([vazio?D.inicio:f>=1?s.local:antesDe(i).local]);
+  const lidas=new Set(P.slice(0,f===2?i+1:i).flatMap(x=>x.lidas));bolhas.forEach((b,k)=>b.className="msg"+(lidas.has(k)?" lida":"")+(!vazio&&f===2&&s.lidas.includes(k)?" agora":""));
+  if(!vazio&&f===2&&s.lidas.length)$("grupo").scrollTo({top:bolhas[s.lidas[0]].offsetTop-$("grupo").offsetTop-10,behavior:"smooth"});
+  $("lidas").textContent=D.le_grupo===false?"Este agente não sabe ler o grupo":modo==="jogo"?`Você leu ${lidas.size} de ${bolhas.length}. Procure uma palavra para ler mais.`:`O agente leu ${lidas.size} de ${bolhas.length}`;
+  const g=L[ag.gato]||L[D.gato];if(g){gato.setAttribute("transform",`translate(${g[0]+38} ${g[1]+14})`);gato.setAttribute("class",!vazio&&ag.local===ag.gato&&(f===2||i>0)?"aparece":espiando&&modo==="replay"?"espiado":"")}
+  $("carga").style.width=100*ag.bateria/D.carga+"%";$("valor").textContent=ag.bateria;$("passo").textContent=fim?"":`Passo ${i+1} de ${P.length}`;
+  const mostra=fim&&(modo==="replay"||s.resgatado);$("selo").style.visibility=mostra?"visible":"hidden";$("selo").className=D.sucesso||(s&&s.resgatado)?"":"solto";$("selo").textContent=D.sucesso||(s&&s.resgatado)?"Simon encontrado!":"Simon continua solto";
+  if(fim&&modo==="replay"&&D.fala)$("p").querySelector("p").textContent="O agente diz: "+D.fala;
+  $("tocar").textContent=fim?"Ver de novo":tocando?"Pausar":"Tocar";
+  if(tocando&&!fim)relogio=setTimeout(()=>{t++;desenhar()},esp+(modo==="jogo"?[150,250,0][f]:[1300+tx[0].length*32,900,1500+tx[2].length*18][f]));
+  if(modo==="jogo"&&!vazio&&f===2){tocando=false;fimDaJogada(s)}
+}
+$("tocar").onclick=()=>{if(t>=ultimo()){t=0;tocando=true}else tocando=!tocando;desenhar()};
+$("antes").onclick=()=>{tocando=false;t=Math.max(0,t-1);desenhar()};$("depois").onclick=()=>{tocando=false;t=Math.min(ultimo(),t+1);desenhar()};
+$("espiar").onclick=()=>{espiando=!espiando;$("espiar").textContent=espiando?"Esconder o gato":"Espiar o gato";desenhar()};
+
+/* ---------- aula ---------- */
+const feitos=new Set();let atual=0,vistos={};
+async function pedir(rota,corpo={}){const r=await fetch(rota,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});if(!r.ok)throw Error(await r.text());return r.json()}
+const TABELA=`<table><tr><th></th><th>Busca</th><th>Q-Learning</th><th>ReAct</th></tr>
+<tr><th>Estado</th><td>posição no mapa</td><td>linha da tabela Q</td><td>tudo o que já viu e fez</td></tr>
+<tr><th>Ações</th><td><code>successors()</code></td><td>espaço de ações</td><td>ferramentas</td></tr>
+<tr><th>Objetivo</th><td><code>is_goal()</code></td><td>recompensa</td><td>uma frase</td></tr>
+<tr><th>Quem decide</th><td>o algoritmo</td><td>a tabela aprendida</td><td>um LLM</td></tr>
+<tr><th>Quando pensa</th><td>antes de sair</td><td>no treino</td><td>a cada passo</td></tr>
+<tr><th>Garantia</th><td>caminho ótimo</td><td>converge, sob condições</td><td>nenhuma</td></tr></table>`;
+const ABAS=[
+["Jogue",`<h2>Você é o cérebro do robô</h2><p>O gato Simon fugiu. Ache ele antes que a bateria acabe.</p><details><summary>Como funciona esta etapa</summary><p>Você faz o trabalho que um LLM faria: lê o que apareceu, decide e age. Cada jogada preenche as três caixas embaixo do mapa. Andar gasta bateria, e o número no caminho é o custo. Procurar no grupo é de graça.</p></details>
+<ol><li><b>Leia o grupo:</b> procure uma palavra, como <code>gato</code>.</li><li><b>Ande:</b> clique em um lugar do mapa.</li><li><b>Achou?</b> Escolha a isca certa. A errada espanta!</li></ol>
+<div class="linha"><input id="pens" placeholder="O que você está pensando?" aria-label="Seu pensamento"></div>
+<form class="linha" id="busca"><input id="palavra" placeholder="Palavra" aria-label="Palavra para procurar no grupo"><button>Procurar</button></form>
+<div id="caixa" hidden><p><b>Achou o Simon! Qual isca você oferece?</b></p><div class="linha" id="iscas"></div></div><div id="aviso"></div><button class="leve" id="novo">Começar de novo</button>`],
+["Compare",`<h2>Três agentes, o mesmo gato</h2><p>Dois você já conhece. Veja cada um tentar:</p><details><summary>Como funciona esta etapa</summary><p>Clique nos três botões, um de cada vez, e assista. Use <b>Pausar</b>, <b>Voltar</b> e <b>Avançar</b> embaixo do mapa. Repare em duas coisas: o agente lê o grupo? Ele muda de ideia no meio do caminho?</p></details>
+<div class="linha"><button data-r="busca">Busca</button><button data-r="qlearning">Q-Learning</button><button data-r="react">ReAct</button></div><div id="aviso"></div>`],
+["Programe",`<h2>Agora programe o ReAct</h2><p>Abra <code>exercicio.py</code> no seu editor. Faltam <b>3 linhas</b>, uma para cada caixa: pensa, age, observa.</p><details><summary>Como funciona esta etapa</summary><ol><li>Abra a pasta do projeto no editor e o arquivo <code>exercicio.py</code>.</li><li>Procure os comentários <b>1. PENSA</b>, <b>2. AGE</b> e <b>3. OBSERVA</b>. Embaixo de cada um há uma linha para trocar.</li><li>Salve e clique no botão. Quem estiver certo fica verde; o resto ganha uma dica.</li><li>Com as três verdes, o robô anda com o seu código.</li></ol></details>
+<p>Salve o arquivo e clique:</p><div class="linha"><button class="forte" data-c="ciclo">Conferir meu código</button></div><div id="aviso"></div>`],
+["LangChain",`<h2>O mesmo robô, com LangChain</h2><p>O laço que você escreveu já vem pronto em <code>create_agent</code>. Você só cria as <b>ferramentas</b>.</p><details><summary>Como funciona esta etapa</summary><p>LangChain é uma biblioteca para criar agentes com LLM. Uma <b>ferramenta</b> é uma função Python com <code>@tool</code> em cima. O LLM não lê o código dela, só o nome, os argumentos e o texto entre aspas. Crie a função e inclua o nome dela na lista do <code>return</code>.</p></details>
+<div class="linha"><button data-r="langchain">Ver funcionando</button></div>
+<p><b>Sua vez:</b> o prédio tem câmeras, mas o robô não sabe. Em <code>react_langchain.py</code>, ache o <code>TODO</code> e crie <code>ver_camera</code>, imitando esta:</p>
+<pre>@tool
+def ir_para(destino: str) -> str:
+    """Anda até um lugar..."""
+    return ambiente.ir_para(destino)</pre>
+<div class="linha"><button class="forte" data-c="camera">Conferir minha ferramenta</button></div><div id="aviso"></div>`],
+["Conclua",`<h2>Então, o que é um agente?</h2><p>Os três percebem, decidem e agem. Muda <b>de onde vem a decisão</b>:</p><details><summary>Como funciona esta etapa</summary><p>Leia a tabela por linha e compare com o que você viu na etapa 2. Depois clique em <b>Ver o trote</b> e pense: qual dos três agentes cairia nele?</p></details>${TABELA}
+<p class="nota"><b>Repare:</b> quando o ReAct anda, quem calcula o caminho é a <b>busca</b> da aula. O LLM escolhe aonde ir; o algoritmo, como chegar.</p>
+<p><b>Último teste:</b> um morador engraçadinho tenta enganar o robô pelo grupo.</p><div class="linha"><button data-r="trote">Ver o trote</button></div><div id="aviso"></div>`]];
+const COMENTA={busca:"<b>Busca:</b> caminho perfeito. Mas quem contou onde o gato estava? Nós! Está escrito em <code>busca.py</code>.",
+qlearning:"<b>Q-Learning:</b> treinou 500 vezes com o gato na lavanderia. O gato mudou de lugar e ele foi para lá mesmo assim. Clique em <b>Espiar o gato</b>.",
+react:"<b>ReAct:</b> não sabia onde o gato estava. Leu, pensou, agiu e mudou de ideia no caminho. Igual a você no jogo.",
+langchain:"Mesmo ciclo, mesmo resultado, sem escrever o laço.",
+trote:"A busca e o Q-Learning não cairiam no trote, porque não leem mensagens. Ler texto é a força do ReAct e também o ponto fraco. O nome disso é <b>injeção de prompt</b>."};
+const nota=(h,boa)=>{$("aviso").innerHTML=`<div class="nota${boa?" boa":""}">${h}</div>`};
+const seguinte=()=>{feitos.add(atual);abas();if(atual<ABAS.length-1&&!$("prox")){const b=document.createElement("button");b.id="prox";b.className="forte";b.textContent="Próximo: "+ABAS[atual+1][0];b.onclick=()=>abrir(atual+1);$("aviso").append(b)}};
+function abas(){$("abas").replaceChildren(...ABAS.map(([n],i)=>{const b=document.createElement("button");b.textContent=`${i+1}. ${n}`;b.className=(i===atual?"aqui ":"")+(feitos.has(i)?"feito":"");b.onclick=()=>abrir(i);return b}))}
+async function abrir(i){atual=i;abas();$("tarefa").innerHTML=ABAS[i][1];
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rodar(b));document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>conferir(b));
+  if(i===0){$("busca").onsubmit=e=>{e.preventDefault();const p=$("palavra").value.trim();if(p)jogar("procurar_no_grupo",p)};$("novo").onclick=()=>abrir(0)}
+  const d=await pedir("/novo");if(atual!==i)return;d.agente=i===0?"Você está no controle":"Mautron Bot";carregar(d,i===0?"jogo":"parado");
+  if(i===0)$("iscas").replaceChildren(...d.iscas.map(x=>{const b=document.createElement("button");b.className="leve";b.textContent=ISCAS[x]||x;b.onclick=()=>jogar("oferecer_isca",x);return b}))}
+let ocupado=false;
+async function jogar(acao,entrada){if(ocupado)return;ocupado=true;try{const d=await pedir("/jogar",{acao,entrada,pensamento:$("pens").value.trim()});if(modo!=="jogo")return;
+  P.push(d.passo);D.sucesso=d.passo.resgatado;t=(P.length-1)*3;tocando=true;$("pens").value="";$("palavra").value="";desenhar()}finally{ocupado=false}}
+function fimDaJogada(s){$("caixa").hidden=s.local!==s.gato||s.resgatado;if(s.resgatado){nota("<b>Você achou o Simon!</b> E fez um ReAct sem saber: <b>pensar, agir, observar</b> e repetir. Um agente ReAct é isso, com um LLM no seu lugar.",true);seguinte()}
+  else if(s.bateria<2)nota("A bateria acabou. Clique em <b>Começar de novo</b>.");
+  else if(P.length===1)nota("Viu? A <b>observação</b> trouxe informação nova. O que você faz agora?")}
+async function rodar(b){const r=b.dataset.r;b.disabled=true;nota("O robô está trabalhando...");try{const d=await pedir("/rodar",{qual:r});if(!d.missao){nota("Algo deu errado:");const p=document.createElement("pre");p.textContent=d.saida;$("aviso").append(p);return}
+  carregar(d.missao,"replay");nota(COMENTA[r]+(d.missao.agente.includes("ensaio")?"<br><small>Sem chave de LLM: estas decisões são um exemplo escrito à mão. Veja o README para ligar um LLM.</small>":""),true);
+  vistos[r]=1;if(atual===1&&vistos.busca&&vistos.qlearning&&vistos.react||atual===4)seguinte()}catch(e){nota("Não consegui falar com o programa. O <code>python aula.py</code> ainda está rodando no terminal?")}finally{b.disabled=false}}
+async function conferir(b){b.disabled=true;nota("Conferindo...");try{const d=await pedir("/conferir",{qual:b.dataset.c});$("aviso").innerHTML="";
+  d.itens.forEach((x,i)=>{const l=document.createElement("div"),n=document.createElement("b"),c=document.createElement("div"),h=document.createElement("b");l.className="item"+(x.ok?" ok":"");n.textContent=x.ok?"✓":i+1;h.textContent=x.nome;c.append(h);if(!x.ok){const s=document.createElement("small");s.textContent=x.dica;c.append(s)}l.append(n,c);$("aviso").append(l)});
+  if(d.erro){const p=document.createElement("pre");p.textContent=d.erro;$("aviso").append(p)}
+  if(d.ok){const c=document.createElement("div");c.className="nota boa";c.innerHTML=b.dataset.c==="ciclo"?"<b>Funcionou!</b> Olhe o mapa: o robô está andando com o seu código.":"<b>Ferramenta criada!</b> Com um LLM ligado, o robô já pode usar a câmera. Ele só lê a descrição entre aspas, por isso ela importa tanto.";$("aviso").append(c);seguinte();
+   if(d.missao)carregar(d.missao,"replay")}}catch(e){nota("Não consegui falar com o programa. O <code>python aula.py</code> ainda está rodando no terminal?")}finally{b.disabled=false}}
+/* ---------- tutorial ---------- */
+const SLIDES=[
+`<h2 id="tt">Bem-vindo! O gato sumiu.</h2><p>O <b>Mautron Bot</b> é o robô aspirador do começo do curso, agora promovido. A missão dele é achar o <b>Simon</b>, um gato que fugiu num condomínio.</p>
+<p>O problema: <b>ninguém sabe onde o gato está</b>. As pistas estão no grupo dos moradores, em português e cheias de informação errada.</p><p>Nesta aula você vai criar um agente que resolve isso, chamado <b>ReAct</b>.</p>`,
+`<h2 id="tt">O que é ReAct?</h2><p>É um agente que repete três passos até cumprir a missão:</p>
+<div class="trio"><div style="--c:var(--pensar)"><b>1. Pensa</b>"Alguém viu um gato na horta."</div><div style="--c:var(--agir)"><b>2. Age</b>Vai até a horta.</div><div style="--c:var(--ver)"><b>3. Observa</b>"Vazia, mas tem pelo laranja."</div></div>
+<p>O que ele observa entra no próximo pensamento, e por isso ele consegue <b>mudar de ideia</b>. Quem pensa é um <b>LLM</b>, um modelo de linguagem como o Gemini.</p><p>O nome vem de <i>Reasoning + Acting</i>: raciocinar e agir.</p>`,
+`<h2 id="tt">Como a tela funciona</h2><ul><li><b>Mapa:</b> os lugares do condomínio. O número no caminho é quanto ele gasta de bateria.</li><li><b>Três caixas embaixo:</b> o que o robô pensou, fez e observou.</li>
+<li><b>Painel à direita:</b> diz o que fazer em cada etapa.</li><li><b>Grupo dos moradores:</b> mensagem borrada é mensagem que ainda não foi lida.</li></ul><p>Em toda etapa há um <b>Como funciona esta etapa</b>, para abrir quando tiver dúvida.</p>`,
+`<h2 id="tt">As 5 etapas</h2><ol><li><b>Jogue:</b> você é o cérebro do robô e procura o gato.</li><li><b>Compare:</b> veja a busca e o Q-Learning, que você já conhece, tentarem o mesmo.</li>
+<li><b>Programe:</b> complete 3 linhas de Python e faça o seu ReAct.</li><li><b>LangChain:</b> use a biblioteca e crie uma ferramenta para o robô.</li><li><b>Conclua:</b> compare os três agentes e veja alguém tentar enganar o robô.</li></ol>
+<p class="nota">Você <b>não precisa de chave nem de LLM</b>. Sem chave, o robô mostra decisões de exemplo escritas à mão, e a tela avisa.</p>`];
+let sl=0;function slide(){$("slide").innerHTML=SLIDES[sl];$("conta").textContent=`${sl+1} de ${SLIDES.length}`;$("tant").style.visibility=sl?"visible":"hidden";$("tprox").textContent=sl===SLIDES.length-1?"Começar":"Próximo"}
+function tutorial(){sl=0;slide();$("tutorial").showModal();$("tprox").focus()}
+$("tant").onclick=()=>{sl--;slide()};$("tprox").onclick=()=>{if(sl===SLIDES.length-1)$("tutorial").close();else{sl++;slide()}};$("ajuda").onclick=tutorial;
+if(REPLAY){$("ajuda").hidden=true;$("abas").hidden=true;$("tarefa").innerHTML="<h2></h2><p>Replay da última missão. Use os botões embaixo do mapa.</p>";$("tarefa").firstChild.textContent=REPLAY.titulo;carregar(REPLAY,"replay")}else{abrir(0);tutorial()}
+</script></body></html>

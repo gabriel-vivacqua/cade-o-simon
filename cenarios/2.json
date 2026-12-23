@@ -1,0 +1,31 @@
+{
+  "titulo": "Sobrou festa",
+  "gato": "salao de festas",
+  "isca": "caixa de papelao",
+  "fuga": "bicicletario",
+  "grupo": [
+    "08:02 Dona Célia (51): Adivinhem quem fugiu. Isso mesmo. Simon, laranja, coleira azul.",
+    "08:30 Rafa (63): Ontem o Simon estava na lavanderia. Deve estar lá de novo, ele não é muito criativo.",
+    "08:41 Tião (zelador): Acabei de lavar a lavanderia, Rafa. Não tem gato nenhum lá.",
+    "09:15 Bia (33): Desculpem o barulho de ontem! O aniversário do Theo acabou tarde. Ainda tenho que buscar as caixas da decoração.",
+    "09:50 Marcão (74): Passei pela janela lá onde foi a festa e um balão estourou sozinho. Sozinho!",
+    "10:10 Seu Osvaldo (12): Vi rabo laranja na garagem, mas era a mochila do entregador.",
+    "10:25 Dona Célia (51): Hoje ele acabou de comer, então nem adianta oferecer comida.",
+    "10:27 Dona Célia (51): Mas esse gato não resiste a uma caixa de papelão vazia. Entra e fica."
+  ],
+  "pistas": {
+    "lavanderia": "Chão molhado, cheiro de desinfetante. Nenhum pelo.",
+    "garagem": "Carros, um entregador e a sua mochila laranja.",
+    "bicicletario": "Bicicletas com pneu murcho. Tudo quieto."
+  },
+  "ensaio": [
+    {"pensamento": "Começo pelo nome dele no grupo.", "acao": "procurar_no_grupo", "entrada": "Simon"},
+    {"pensamento": "Rafa fala da lavanderia, mas é informação de ontem. Vou conferir se alguém passou por lá hoje.", "acao": "procurar_no_grupo", "entrada": "lavanderia"},
+    {"pensamento": "O zelador descartou a lavanderia. Alguém viu alguma coisa laranja?", "acao": "procurar_no_grupo", "entrada": "laranja"},
+    {"pensamento": "Era uma mochila. Vou procurar algo fora do normal: teve festa ontem no prédio.", "acao": "procurar_no_grupo", "entrada": "festa"},
+    {"pensamento": "Balão não estoura sozinho; unha de gato estoura balão. O lugar da festa é o salão. Falta saber a isca.", "acao": "procurar_no_grupo", "entrada": "Célia"},
+    {"pensamento": "Comida não adianta hoje. Vou com a caixa de papelão.", "acao": "ir_para", "entrada": "salao de festas"},
+    {"pensamento": "Achei. Hora da caixa.", "acao": "oferecer_isca", "entrada": "caixa de papelao"},
+    {"pensamento": "Resgate confirmado.", "acao": "finalizar", "entrada": "Simon estava no salão de festas e entrou sozinho na caixa de papelão."}
+  ]
+}

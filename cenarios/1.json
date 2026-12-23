@@ -1,0 +1,34 @@
+{
+  "titulo": "O manjericão amassado",
+  "gato": "lavanderia",
+  "isca": "sache de atum",
+  "fuga": "salao de festas",
+  "grupo": [
+    "07:40 Dona Célia (51): Bom dia, grupo! O Simon escapou de novo. Laranja, gordinho, coleira azul. Quem vir me avisa, por favor.",
+    "08:15 Seu Osvaldo (12): Tem um gato na piscina agora, tomando sol na espreguiçadeira.",
+    "08:20 Bia (33): Seu Osvaldo, esse é o Frajola do 32. Preto e branco! O Simon é laranja.",
+    "09:05 Marcão (74): Sumiu uma linguiça da churrasqueira. Não quero acusar ninguém, mas tinha pelo laranja na grelha.",
+    "10:30 Tião (zelador): O barulho na casa de máquinas é a bomba d'água, gente. Não é assombração. O técnico vem amanhã.",
+    "11:10 Nanda (22): Tem um gato laranja DORMINDO em cima do meu manjericão na horta!",
+    "11:50 Nanda (22): Fui tirar foto e ele correu. Entrou no prédio, foi atrás do cheiro de amaciante.",
+    "12:05 Dona Célia (51): Faz sentido, ele ama deitar em roupa quentinha.",
+    "12:20 Dona Célia (51): Para pegar ele: ração ele despreza e leite faz mal. Só vem com sachê de atum.",
+    "12:40 Rafa (63): Alguém pegou minha encomenda na portaria por engano?"
+  ],
+  "pistas": {
+    "horta": "Manjericão amassado no formato exato de um gato. Alguns pelos laranja, já frios.",
+    "churrasqueira": "Pelos laranja na grelha e um cheiro de linguiça. Ninguém por aqui.",
+    "piscina": "Um gato preto e branco cochila na espreguiçadeira. A coleira diz 'Frajola'.",
+    "casa de maquinas": "A bomba d'água faz um barulho horrível. Nenhum gato em sã consciência ficaria aqui.",
+    "salao de festas": "Salão vazio, cadeiras empilhadas."
+  },
+  "ensaio": [
+    {"pensamento": "Não sei onde o Simon está. Antes de gastar bateria andando, vale ver se alguém falou de gato no grupo.", "acao": "procurar_no_grupo", "entrada": "gato"},
+    {"pensamento": "O da piscina é o Frajola, então descarto. O gato laranja estava na horta às 11:10. É a melhor pista que tenho.", "acao": "ir_para", "entrada": "horta"},
+    {"pensamento": "Ele esteve aqui, mas os pelos estão frios. Meu plano furou. A dona do manjericão deve ter visto para onde ele foi.", "acao": "procurar_no_grupo", "entrada": "Nanda"},
+    {"pensamento": "Cheiro de amaciante dentro do prédio: isso é a lavanderia. Antes de ir, preciso saber como pegar o gato sem assustá-lo.", "acao": "procurar_no_grupo", "entrada": "pegar"},
+    {"pensamento": "Só vem com sachê de atum. Agora tenho o lugar e a isca.", "acao": "ir_para", "entrada": "lavanderia"},
+    {"pensamento": "É ele. Nada de ração nem leite.", "acao": "oferecer_isca", "entrada": "sache de atum"},
+    {"pensamento": "O ambiente confirmou o resgate. Posso encerrar.", "acao": "finalizar", "entrada": "Simon resgatado na lavanderia, com sachê de atum."}
+  ]
+}
