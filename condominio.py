@@ -153,7 +153,7 @@ class Condominio:
 
     @acao
     def ver_camera(self, local):
-        """Já funciona, mas nenhum agente sabe que existe. Isso é com vocês (parte 4)."""
+        """Já funciona, mas nenhum agente sabe que existe. Isso é com vocês (etapa 4)."""
         local = normalizar(local)
         if local not in MAPA:
             return f"Não há câmera em '{local}'. Lugares: {', '.join(MAPA)}."

@@ -5,12 +5,12 @@ import os
 import webbrowser
 from pathlib import Path
 
-from condominio import BATERIA, INICIO, TRECHOS
+from condominio import BATERIA, INICIO
 
 PASTA = Path(__file__).parent
 
 
-def salvar(ambiente, agente, abrir, fala="", etiqueta="Pensamento", le_grupo=True, placar=None):
+def salvar(ambiente, agente, abrir, fala="", le_grupo=True):
     if not ambiente.diario:
         return  # o agente não fez nada, não há o que mostrar
     dados = {
@@ -18,24 +18,23 @@ def salvar(ambiente, agente, abrir, fala="", etiqueta="Pensamento", le_grupo=Tru
         "titulo": ambiente.cenario["titulo"],
         "gato": ambiente.cenario["gato"],
         "grupo": ambiente.cenario["grupo"],
-        "trechos": TRECHOS,
         "inicio": INICIO,
         "carga": BATERIA,
         "passos": ambiente.diario,
         "sucesso": ambiente.resgatado,
-        "placar": placar or ambiente.placar(),
         "fala": fala,
-        "etiqueta": etiqueta,
         "le_grupo": le_grupo,
     }
-    (PASTA / "ultima_missao.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    texto = json.dumps(dados, ensure_ascii=False)
+    (PASTA / "ultima_missao.json").write_text(texto, encoding="utf-8")
+    if os.getenv("AULA_ABERTA"):
+        return  # a página da aula já mostra o replay
+
     # "<" escapado para que nenhum texto do grupo ou do LLM vire código na página.
-    texto = json.dumps(dados, ensure_ascii=False).replace("<", "\\u003c")
+    texto = texto.replace("<", "\\u003c")
     pagina = (PASTA / "pagina.html").read_text(encoding="utf-8").replace("/*DADOS*/null", texto)
     arquivo = PASTA / "ultima_missao.html"
     arquivo.write_text(pagina, encoding="utf-8")
-    if os.getenv("AULA_ABERTA"):
-        return  # a página da aula já mostra o replay
     print(f"\nReplay animado: {arquivo.name}" + ("" if abrir else " (use --ver para abrir sozinho)"))
     if abrir:
         webbrowser.open(arquivo.as_uri())

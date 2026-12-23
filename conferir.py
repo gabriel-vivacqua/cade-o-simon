@@ -11,7 +11,6 @@ import sys
 from cerebros import escolher
 from condominio import Condominio, carregar_cenario
 
-
 itens = []  # o que a página da aula mostra
 
 
@@ -42,14 +41,18 @@ def conferir_react(react):
             erro = e
 
     segundo = recebidos[1] if len(recebidos) > 1 else ""
+    agiu = entradas == ["horta"]
+    # Se a linha 2 ainda está errada, não cobra da linha 3 uma observação que não existe.
+    lembrar = ["INÍCIO", "ir_para[horta]"] + (["pelos laranja"] if agiu else [])
     print("\nCiclo ReAct (exercicio.py)")
     resultados = [
         mostrar(recebidos[:1] == ["INÍCIO"], "1. Pensa",
                 "Chame decidir e passe o historico."),
-        mostrar(entradas == ["horta"], "2. Age",
+        mostrar(agiu, "2. Age",
                 "acoes[nome] é uma função. Chame com a entrada entre parênteses."),
-        mostrar(all(t in segundo for t in ("INÍCIO", "ir_para[horta]", "pelos laranja")),
+        mostrar(all(t in segundo for t in lembrar),
                 "3. Observa",
+                "Arrume o 2 primeiro." if erro and not agiu else
                 "O robô precisa lembrar de três coisas: o historico antigo, o passo e a observacao. Some as três."),
     ]
     if erro and all(resultados[:1]):
@@ -61,9 +64,15 @@ def conferir_react(react):
 def conferir_camera():
     from react_langchain import criar_ferramentas
 
-    ferramentas = {f.name: f for f in criar_ferramentas(Condominio(carregar_cenario("1")))}
-    camera = ferramentas.get("ver_camera")
     print("\nFerramenta nova (react_langchain.py)")
+    try:
+        lista = criar_ferramentas(Condominio(carregar_cenario("1")))
+    except Exception as erro:
+        return mostrar(False, "As ferramentas foram criadas",
+                       f"confira o @tool e a descrição entre aspas. O Python disse: {erro}")
+    if not all(hasattr(f, "name") for f in lista):
+        return mostrar(False, "Toda função da lista é uma ferramenta", "falta escrever @tool em cima da função.")
+    camera = {f.name: f for f in lista}.get("ver_camera")
     ok = mostrar(camera is not None, "ver_camera está na lista de ferramentas",
                  "crie a função com @tool, no lugar do TODO, e inclua o nome dela no return.")
     if ok:
@@ -78,7 +87,7 @@ def conferir_camera():
 
 def soltar_robo(react):
     """O ciclo do aluno, agora na missão de verdade."""
-    from react_na_mao import EXEMPLO, INSTRUCOES, cerebro_ensaio, cerebro_llm, ler_pensamento
+    from react_na_mao import EXEMPLO, INSTRUCOES, cerebro_ensaio, cerebro_llm, cortar_observacao, ler_pensamento
     from replay import salvar
 
     print("\nTudo certo! Soltando o Mautron Bot com o SEU ciclo...\n")
@@ -88,7 +97,7 @@ def soltar_robo(react):
     escolhe = cerebro_ensaio(cenario) if cerebro == "ensaio" else cerebro_llm(cerebro)
 
     def decidir(historico):
-        passo = escolhe(historico).split("Observação:")[0].strip()
+        passo = cortar_observacao(escolhe(historico))
         ambiente.pensamento = ler_pensamento(passo)
         return passo
 
@@ -104,6 +113,7 @@ def soltar_robo(react):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--json"]:  # usado pela página da aula
+        aviso = ""
         with contextlib.redirect_stdout(io.StringIO()):
             if sys.argv[2] == "camera":
                 ok = conferir_camera()
@@ -112,8 +122,11 @@ if __name__ == "__main__":
 
                 ok = conferir_react(react)
                 if ok:
-                    soltar_robo(react)
-        print(json.dumps({"ok": ok, "itens": itens}, ensure_ascii=False))
+                    try:
+                        soltar_robo(react)
+                    except (Exception, SystemExit) as erro:  # o código está certo; o LLM é que falhou
+                        aviso = str(erro)
+        print(json.dumps({"ok": ok, "itens": itens, "aviso": aviso}, ensure_ascii=False))
     else:
         from exercicio import react
 

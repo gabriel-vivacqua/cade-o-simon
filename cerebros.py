@@ -17,7 +17,7 @@ AVISO_ENSAIO = """\
 ============================ MODO ENSAIO ============================
 Não achei uma chave de LLM. As decisões abaixo foram ESCRITAS À MÃO
 para mostrar o formato. O laço, as ferramentas e o ambiente são reais.
-Para ver um LLM decidindo, siga "Ligando um LLM" no README.
+Para ver um LLM decidindo, veja "Quero ver um LLM decidindo" no README.
 =====================================================================
 """
 
@@ -28,7 +28,7 @@ def escolher(cerebro):
         return cerebro
     if os.getenv("MODELO"):
         return os.environ["MODELO"]
-    if os.getenv("GOOGLE_API_KEY"):
+    if os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"):
         return MODELO_PADRAO
     return "ensaio"
 

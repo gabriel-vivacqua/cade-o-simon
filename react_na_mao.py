@@ -52,13 +52,19 @@ Depois da ação você recebe a Observação. Nunca escreva a Observação por c
 
 def ler_acao(texto):
     """'Ação: ir_para[horta]' -> ('ir_para', 'horta')"""
-    achou = re.search(r"A[çc][ãa]o:\s*(\w+)\s*\[(.*?)\]", texto, re.IGNORECASE)
+    # Os [*`\s] aceitam LLMs que respondem com negrito: "**Ação:** `ir_para[horta]`"
+    achou = re.search(r"\bA[çc][ãa]o[*\s]*:[*`\s]*(\w+)[`\s]*\[(.*?)\]", texto, re.IGNORECASE | re.DOTALL)
     return (achou[1].lower(), achou[2].strip()) if achou else (None, None)
 
 
 def ler_pensamento(texto):
-    achou = re.search(r"Pensamento:\s*(.*?)\s*(?=A[çc][ãa]o:|$)", texto, re.IGNORECASE | re.DOTALL)
+    achou = re.search(r"Pensamento[*\s]*:[*\s]*(.*?)\s*(?=\n\W*A[çc][ãa]o[*\s]*:|$)", texto, re.IGNORECASE | re.DOTALL)
     return achou[1] if achou else ""
+
+
+def cortar_observacao(texto):
+    """LLMs às vezes inventam a observação. Só vale o que vem antes dela."""
+    return re.split(r"\n\W*Observa[çc][ãa]o", texto, maxsplit=1, flags=re.IGNORECASE)[0].strip()
 
 
 def react(decidir, ambiente, instrucoes):
@@ -72,8 +78,7 @@ def react(decidir, ambiente, instrucoes):
 
     for n in range(1, MAX_PASSOS + 1):
         # 1. RACIOCINAR: a decisão depende de tudo o que aconteceu até agora.
-        passo = decidir(historico)
-        passo = passo.split("Observação:")[0].strip()  # LLMs às vezes inventam a observação!
+        passo = cortar_observacao(decidir(historico))
         print(f"\n--- passo {n} ---\n{passo}")
 
         # 2. AGIR

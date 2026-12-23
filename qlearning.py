@@ -60,5 +60,4 @@ if __name__ == "__main__":
     ambiente.pensamento = f"Em cada lugar, a ação com maior Q(s, a). A tabela foi treinada no cenário {args.treino}."
     ambiente.percorrer(caminho, "seguir_politica", "Achei!" if achou else "Cheguei. Cadê o gato?")
     ambiente.resgatado = achou
-    salvar(ambiente, f"Q-Learning, treino {args.treino}, teste {args.teste}", args.ver, etiqueta="Decisão",
-           le_grupo=False, placar="CHEGOU AO GATO" if achou else "SIMON CONTINUA SOLTO")
+    salvar(ambiente, f"Q-Learning, treino {args.treino}, teste {args.teste}", args.ver, le_grupo=False)

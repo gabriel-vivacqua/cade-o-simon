@@ -14,7 +14,7 @@ Precisa de Python 3.11 ou mais novo.
 ```bash
 git clone https://github.com/gabriel-vivacqua/cade-o-simon.git
 cd cade-o-simon
-python3 -m venv .venv
+python3 -m venv .venv            # no Windows: python -m venv .venv
 source .venv/bin/activate        # no Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python aula.py
@@ -30,7 +30,7 @@ A aula abre no navegador com um **tutorial** que explica tudo. Depois é só seg
 | 2. Compare | Vê a busca, o Q-Learning e o ReAct tentarem | 25 min |
 | 3. Programe | Completa 3 linhas em `exercicio.py` e cria o seu agente ReAct | 30 min |
 | 4. LangChain | Cria uma ferramenta nova em `react_langchain.py` | 25 min |
-| 5. Conclua | Compara os três agentes e tenta enganar o robô | 15 min |
+| 5. Conclua | Compara os três agentes e vê um morador tentar enganar o robô | 15 min |
 
 A página confere o seu código e dá dicas.
 
@@ -73,7 +73,7 @@ Etapa 4, no lugar do `TODO`:
 1. Crie a sua chave em [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 2. Na pasta do projeto, rode `cp .env.example .env` (no Windows, `copy .env.example .env`).
 3. Abra o `.env` e cole a chave: `GOOGLE_API_KEY=sua-chave`
-4. Feche a aula com Ctrl+C e rode `python aula.py` de novo.
+4. Volte para a aula e clique de novo nos botões. Não precisa reiniciar.
 
 No plano gratuito, o Google pode usar o conteúdo enviado para melhorar os produtos dele. Não envie dados pessoais.
 
@@ -88,7 +88,7 @@ Não, se ela ficar só no `.env`: esse arquivo está no `.gitignore`, então o g
 
 ## Qual a relação com os agentes da disciplina?
 
-É. Todos percebem o ambiente, escolhem uma ação e tentam chegar a um objetivo. O que muda é **de onde vem a decisão**.
+É o mesmo conceito de agente: todos percebem o ambiente, escolhem uma ação e tentam chegar a um objetivo. O que muda é **de onde vem a decisão**.
 
 | | Busca | Q-Learning | ReAct |
 |---|---|---|---|

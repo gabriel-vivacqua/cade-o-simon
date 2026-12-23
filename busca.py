@@ -57,4 +57,4 @@ if __name__ == "__main__":
     ambiente.pensamento = "O custo uniforme calculou o plano inteiro antes de sair. Alguém contou onde o gato está."
     ambiente.percorrer(caminho, "seguir_plano", "Cheguei ao destino que me deram.")
     ambiente.resgatado = True
-    salvar(ambiente, "Busca", args.ver, etiqueta="Decisão", le_grupo=False, placar=f"CHEGOU AO GATO | custo {custo}")
+    salvar(ambiente, "Busca", args.ver, le_grupo=False)

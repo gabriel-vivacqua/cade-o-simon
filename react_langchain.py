@@ -10,7 +10,7 @@ from langchain.tools import tool
 from langgraph.errors import GraphRecursionError
 
 from cerebros import LLMDeEnsaio, criar_llm, escolher, explicar_erro, passos_do_ensaio
-from condominio import BATERIA, INICIO, ISCAS, MAPA, Condominio, carregar_cenario
+from condominio import BATERIA, INICIO, MAPA, Condominio, carregar_cenario
 from replay import salvar
 
 INSTRUCOES = f"""\
@@ -45,7 +45,7 @@ def criar_ferramentas(ambiente):
         Opções: sache de atum, racao, leite, caixa de papelao, erva de gato."""
         return ambiente.oferecer_isca(isca)
 
-    # TODO (parte 4): o condomínio tem câmeras, mas o agente não sabe disso.
+    # TODO (etapa 4): o condomínio tem câmeras, mas o agente não sabe disso.
     # Crie aqui a ferramenta ver_camera, que chama ambiente.ver_camera(local),
     # e inclua na lista abaixo. Capriche na docstring: é ela que o LLM vai ler.
     # Para conferir, use o botão na página da aula.

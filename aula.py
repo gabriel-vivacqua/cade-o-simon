@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,19 +28,21 @@ PROGRAMAS = {
 }
 
 jogo = {"ambiente": None}
+um_por_vez = threading.Lock()  # dois cliques seguidos não podem misturar as missões
 
 
 def executar(comando):
-    MISSAO.unlink(missing_ok=True)
+    """Roda um programa e devolve o que ele escreveu, os erros e a missão para o replay."""
     ambiente = {**os.environ, "AULA_ABERTA": "1", "PYTHONIOENCODING": "utf-8"}
-    try:
-        r = subprocess.run([sys.executable, *comando], cwd=PASTA, env=ambiente, timeout=180,
-                           capture_output=True, text=True, encoding="utf-8")
-        saida = r.stdout + r.stderr
-    except subprocess.TimeoutExpired:
-        saida = "Demorou demais. Tente de novo."
-    missao = json.loads(MISSAO.read_text(encoding="utf-8")) if MISSAO.exists() else None
-    return saida, missao
+    with um_por_vez:
+        MISSAO.unlink(missing_ok=True)
+        try:
+            r = subprocess.run([sys.executable, *comando], cwd=PASTA, env=ambiente, timeout=180,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+        except subprocess.TimeoutExpired:
+            return "", "Demorou demais. Veja se o seu laço termina e tente de novo.", None
+        missao = json.loads(MISSAO.read_text(encoding="utf-8")) if MISSAO.exists() else None
+        return r.stdout, r.stderr, missao
 
 
 def novo(_):
@@ -49,6 +52,8 @@ def novo(_):
 
 
 def jogar(pedido):
+    if jogo["ambiente"] is None:
+        novo({})
     ambiente = jogo["ambiente"]
     if pedido["acao"] not in ("procurar_no_grupo", "ir_para", "oferecer_isca"):
         raise ValueError("ação desconhecida")
@@ -58,17 +63,17 @@ def jogar(pedido):
 
 
 def rodar(pedido):
-    saida, missao = executar(PROGRAMAS[pedido["qual"]])
-    return {"saida": saida[-1500:], "missao": missao}
+    saida, erros, missao = executar(PROGRAMAS[pedido["qual"]])
+    return {"saida": (erros.strip() or saida)[-1500:], "missao": missao}
 
 
 def conferir(pedido):
     qual = "camera" if pedido["qual"] == "camera" else "ciclo"
-    saida, missao = executar(["conferir.py", "--json", qual])
+    saida, erros, missao = executar(["conferir.py", "--json", qual])
     try:
         return {**json.loads(saida.strip().splitlines()[-1]), "missao": missao}
     except (json.JSONDecodeError, IndexError):  # erro de sintaxe no arquivo do aluno, por exemplo
-        return {"ok": False, "itens": [], "erro": saida[-900:], "missao": None}
+        return {"ok": False, "itens": [], "erro": erros[-900:], "missao": None}
 
 
 class Servidor(BaseHTTPRequestHandler):
@@ -99,6 +104,8 @@ class Servidor(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    # No Windows, sem isto, duas aulas abertas dividiriam a mesma porta.
+    ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
     for porta in range(PORTA, PORTA + 20):
         try:
             servidor = ThreadingHTTPServer(("127.0.0.1", porta), Servidor)
@@ -107,8 +114,10 @@ if __name__ == "__main__":
             continue  # porta ocupada, tenta a próxima
     else:
         sys.exit("Não achei uma porta livre.")
-    endereco = f"http://localhost:{porta}"
+    endereco = f"http://127.0.0.1:{porta}"
     print(f"\n  Aula aberta em {endereco}\n  Para fechar: Ctrl+C\n")
+    # Carrega a busca antes, para o primeiro passo do robô não demorar.
+    threading.Thread(target=lambda: __import__("busca"), daemon=True).start()
     webbrowser.open(endereco)
     try:
         servidor.serve_forever()

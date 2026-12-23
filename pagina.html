@@ -21,7 +21,7 @@ button.leve{background:#e8f0f8;color:var(--tinta)} button.forte{background:var(-
 #grade{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
 .cartao{background:#fff;border-radius:18px;padding:16px 18px}
 #mapa{border-radius:18px;overflow:hidden;position:relative;background:#a9dd85}
-svg{display:block;width:100%}
+svg{display:block;width:100%;max-height:max(330px,calc(100vh - 325px))}
 #bateria{position:absolute;right:12px;top:12px;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;gap:9px;align-items:center;font-size:15px}
 #bateria div{width:110px;height:13px;background:#dfe8ee;border-radius:7px;overflow:hidden}#bateria i{display:block;height:100%;background:#2dbd82;transition:width .6s}
 #quem{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;max-width:60%}
@@ -40,7 +40,7 @@ svg{display:block;width:100%}
 #tarefa .linha{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}#tarefa input{flex:1;min-width:150px}
 input{font:inherit;padding:9px 12px;border:2px solid var(--linha);border-radius:12px;color:var(--tinta)}
 code,pre{font-family:ui-monospace,"Ubuntu Mono",Consolas,monospace;background:#eef3f8;border-radius:6px;padding:1px 5px;font-size:.93em}
-pre{padding:11px 13px;overflow:auto;margin:0 0 12px;line-height:1.4}
+pre{padding:11px 13px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;line-height:1.4}
 .nota{background:#fff3d6;border-radius:12px;padding:10px 13px;margin-bottom:10px}.nota.boa{background:#dcf8ea}
 .item{display:flex;gap:9px;margin-bottom:8px}.item>b{flex:none;width:26px;height:26px;border-radius:50%;background:#e4e9ef;text-align:center;line-height:26px}.item.ok>b{background:#2dbd82;color:#fff}
 .item small{display:block;color:var(--fraca);font-size:15px}
@@ -178,31 +178,34 @@ def ir_para(destino: str) -> str:
 <p><b>Último teste:</b> um morador engraçadinho tenta enganar o robô pelo grupo.</p><div class="linha"><button data-r="trote">Ver o trote</button></div><div id="aviso"></div>`]];
 const COMENTA={busca:"<b>Busca:</b> caminho perfeito. Mas quem contou onde o gato estava? Nós! Está escrito em <code>busca.py</code>.",
 qlearning:"<b>Q-Learning:</b> treinou 500 vezes com o gato na lavanderia. O gato mudou de lugar e ele foi para lá mesmo assim. Clique em <b>Espiar o gato</b>.",
-react:"<b>ReAct:</b> não sabia onde o gato estava. Leu, pensou, agiu e mudou de ideia no caminho. Igual a você no jogo.",
-langchain:"Mesmo ciclo, mesmo resultado, sem escrever o laço.",
+react:"<b>ReAct:</b> não sabia onde o gato estava. Leu, pensou e agiu, um passo de cada vez. Igual a você no jogo.",
+langchain:"É o mesmo ciclo, só que sem escrever o laço.",
 trote:"A busca e o Q-Learning não cairiam no trote, porque não leem mensagens. Ler texto é a força do ReAct e também o ponto fraco. O nome disso é <b>injeção de prompt</b>."};
+const SEM_CONEXAO="Não consegui falar com o programa. O <code>python aula.py</code> ainda está rodando no terminal?";
 const nota=(h,boa)=>{$("aviso").innerHTML=`<div class="nota${boa?" boa":""}">${h}</div>`};
 const seguinte=()=>{feitos.add(atual);abas();if(atual<ABAS.length-1&&!$("prox")){const b=document.createElement("button");b.id="prox";b.className="forte";b.textContent="Próximo: "+ABAS[atual+1][0];b.onclick=()=>abrir(atual+1);$("aviso").append(b)}};
 function abas(){$("abas").replaceChildren(...ABAS.map(([n],i)=>{const b=document.createElement("button");b.textContent=`${i+1}. ${n}`;b.className=(i===atual?"aqui ":"")+(feitos.has(i)?"feito":"");b.onclick=()=>abrir(i);return b}))}
 async function abrir(i){atual=i;abas();$("tarefa").innerHTML=ABAS[i][1];
   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rodar(b));document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>conferir(b));
   if(i===0){$("busca").onsubmit=e=>{e.preventDefault();const p=$("palavra").value.trim();if(p)jogar("procurar_no_grupo",p)};$("novo").onclick=()=>abrir(0)}
-  const d=await pedir("/novo");if(atual!==i)return;d.agente=i===0?"Você está no controle":"Mautron Bot";carregar(d,i===0?"jogo":"parado");
+  let d;try{d=await pedir("/novo")}catch(e){return nota(SEM_CONEXAO)}if(atual!==i)return;d.agente=i===0?"Você está no controle":"Mautron Bot";carregar(d,i===0?"jogo":"parado");
   if(i===0)$("iscas").replaceChildren(...d.iscas.map(x=>{const b=document.createElement("button");b.className="leve";b.textContent=ISCAS[x]||x;b.onclick=()=>jogar("oferecer_isca",x);return b}))}
 let ocupado=false;
 async function jogar(acao,entrada){if(ocupado)return;ocupado=true;try{const d=await pedir("/jogar",{acao,entrada,pensamento:$("pens").value.trim()});if(modo!=="jogo")return;
-  P.push(d.passo);D.sucesso=d.passo.resgatado;t=(P.length-1)*3;tocando=true;$("pens").value="";$("palavra").value="";desenhar()}finally{ocupado=false}}
+  P.push(d.passo);D.sucesso=d.passo.resgatado;t=(P.length-1)*3;tocando=true;$("pens").value="";$("palavra").value="";desenhar()}catch(e){nota(SEM_CONEXAO)}finally{ocupado=false}}
+const semSaida=s=>!TRECHOS.some(([a,b,c])=>(a===s.local||b===s.local)&&c<=s.bateria);
 function fimDaJogada(s){$("caixa").hidden=s.local!==s.gato||s.resgatado;if(s.resgatado){nota("<b>Você achou o Simon!</b> E fez um ReAct sem saber: <b>pensar, agir, observar</b> e repetir. Um agente ReAct é isso, com um LLM no seu lugar.",true);seguinte()}
-  else if(s.bateria<2)nota("A bateria acabou. Clique em <b>Começar de novo</b>.");
-  else if(P.length===1)nota("Viu? A <b>observação</b> trouxe informação nova. O que você faz agora?")}
-async function rodar(b){const r=b.dataset.r;b.disabled=true;nota("O robô está trabalhando...");try{const d=await pedir("/rodar",{qual:r});if(!d.missao){nota("Algo deu errado:");const p=document.createElement("pre");p.textContent=d.saida;$("aviso").append(p);return}
+  else if(s.local!==s.gato&&semSaida(s))nota("A bateria não dá para mais nada. Clique em <b>Começar de novo</b>.");
+  else if(P.length===1)nota("Viu? A <b>observação</b> trouxe informação nova. O que você faz agora?");
+  else $("aviso").innerHTML=""}
+async function rodar(b){const r=b.dataset.r,aba=atual,todos=document.querySelectorAll("[data-r],[data-c]");todos.forEach(x=>x.disabled=true);nota("O robô está trabalhando...");try{const d=await pedir("/rodar",{qual:r});if(atual!==aba)return;if(!d.missao){nota("Algo deu errado:");const p=document.createElement("pre");p.textContent=d.saida;$("aviso").append(p);return}
   carregar(d.missao,"replay");nota(COMENTA[r]+(d.missao.agente.includes("ensaio")?"<br><small>Sem chave de LLM: estas decisões são um exemplo escrito à mão. Veja o README para ligar um LLM.</small>":""),true);
-  vistos[r]=1;if(atual===1&&vistos.busca&&vistos.qlearning&&vistos.react||atual===4)seguinte()}catch(e){nota("Não consegui falar com o programa. O <code>python aula.py</code> ainda está rodando no terminal?")}finally{b.disabled=false}}
-async function conferir(b){b.disabled=true;nota("Conferindo...");try{const d=await pedir("/conferir",{qual:b.dataset.c});$("aviso").innerHTML="";
+  vistos[r]=1;if(atual===1&&vistos.busca&&vistos.qlearning&&vistos.react||atual===4||feitos.has(atual))seguinte()}catch(e){if(atual===aba)nota(SEM_CONEXAO)}finally{todos.forEach(x=>x.disabled=false)}}
+async function conferir(b){const aba=atual,todos=document.querySelectorAll("[data-r],[data-c]");todos.forEach(x=>x.disabled=true);nota("Conferindo...");try{const d=await pedir("/conferir",{qual:b.dataset.c});if(atual!==aba)return;$("aviso").innerHTML="";
   d.itens.forEach((x,i)=>{const l=document.createElement("div"),n=document.createElement("b"),c=document.createElement("div"),h=document.createElement("b");l.className="item"+(x.ok?" ok":"");n.textContent=x.ok?"✓":i+1;h.textContent=x.nome;c.append(h);if(!x.ok){const s=document.createElement("small");s.textContent=x.dica;c.append(s)}l.append(n,c);$("aviso").append(l)});
   if(d.erro){const p=document.createElement("pre");p.textContent=d.erro;$("aviso").append(p)}
-  if(d.ok){const c=document.createElement("div");c.className="nota boa";c.innerHTML=b.dataset.c==="ciclo"?"<b>Funcionou!</b> Olhe o mapa: o robô está andando com o seu código.":"<b>Ferramenta criada!</b> Com um LLM ligado, o robô já pode usar a câmera. Ele só lê a descrição entre aspas, por isso ela importa tanto.";$("aviso").append(c);seguinte();
-   if(d.missao)carregar(d.missao,"replay")}}catch(e){nota("Não consegui falar com o programa. O <code>python aula.py</code> ainda está rodando no terminal?")}finally{b.disabled=false}}
+  if(d.ok){const c=document.createElement("div");c.className="nota boa";c.innerHTML=b.dataset.c==="ciclo"?d.missao?"<b>Funcionou!</b> Olhe o mapa: o robô está andando com o seu código.":"<b>Seu código está certo!</b> Só não deu para soltar o robô agora, por causa do LLM:":"<b>Ferramenta criada!</b> Com um LLM ligado, o robô já pode usar a câmera. Ele só lê a descrição entre aspas, por isso ela importa tanto.";$("aviso").append(c);if(d.aviso){const p=document.createElement("pre");p.textContent=d.aviso.trim();$("aviso").append(p)}seguinte();
+   if(d.missao)carregar(d.missao,"replay")}}catch(e){if(atual===aba)nota(SEM_CONEXAO)}finally{todos.forEach(x=>x.disabled=false)}}
 /* ---------- tutorial ---------- */
 const SLIDES=[
 `<h2 id="tt">Bem-vindo! O gato sumiu.</h2><p>O <b>Mautron Bot</b> é o robô aspirador do começo do curso, agora promovido. A missão dele é achar o <b>Simon</b>, um gato que fugiu num condomínio.</p>
